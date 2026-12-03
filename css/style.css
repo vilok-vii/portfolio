@@ -40,15 +40,13 @@
 
 	--font-cabin-sketch: "Cabin Sketch", sans-serif;
 	--font-caveat: "Caveat", cursive;
-	--font-rubik-mono: "Rubik Mono One", system-ui, sans-serif;
 	--font-short-stack: "Short Stack", "Comic Sans MS", cursive;
-	--font-sigmar: "Sigmar One", system-ui, sans-serif;
 	--font-special-elite: "Special Elite", "Courier New", monospace;
 
 	/* Where each font is used */
 	--font: var(--font-short-stack);         /* body text */
-	--font-display: var(--font-sigmar);      /* headings */
-	--font-brand: var(--font-rubik-mono);    /* name in the header (Palette Mosaic has no á) */
+	--font-display: var(--font-short-stack); /* headings */
+	--font-brand: var(--font-short-stack);   /* name in the header */
 	--font-hand: var(--font-caveat);         /* handwritten notes: greetings, tooltips, captions */
 	--font-type: var(--font-special-elite);  /* typewriter: navigation, buttons, labels, tags, facts */
 
