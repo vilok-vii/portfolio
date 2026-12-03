@@ -1719,3 +1719,174 @@ html.is-doodling * {
 		transition: none;
 	}
 }
+
+/* ==========================================================================
+	Font tool (js/font-tool.js): live font and size picker, only after ?fonts.
+	Uses its own neutral look so it stays readable whatever is picked.
+	========================================================================== */
+.font-tool {
+	position: fixed;
+	right: 20px;
+	bottom: 20px;
+	z-index: 60;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 10px;
+	color: #222;
+	font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	text-transform: none;
+}
+
+.font-tool__toggle {
+	display: grid;
+	place-items: center;
+	width: 48px;
+	height: 48px;
+	padding: 0;
+	border: 1px solid #ccc;
+	border-radius: 50%;
+	background: #fff;
+	color: #222;
+	box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.35);
+	cursor: pointer;
+}
+
+.font-tool button:focus-visible,
+.font-tool input:focus-visible {
+	outline: 2px solid #2563eb;
+	outline-offset: 2px;
+}
+
+.font-tool__panel {
+	order: -1;
+	width: min(400px, calc(100vw - 40px));
+	max-height: calc(100vh - 120px);
+	overflow-y: auto;
+	padding: 14px;
+	background: #fff;
+	border: 1px solid #ddd;
+	border-radius: 12px;
+	box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.35);
+}
+
+.font-tool__panel[hidden] {
+	display: none;
+}
+
+.font-tool__title {
+	margin: 0;
+	font-weight: 600;
+	font-size: 14px;
+}
+
+.font-tool__note {
+	margin: 4px 0 10px;
+	color: #666;
+	font-size: 12px;
+}
+
+.font-tool__rows {
+	display: flex;
+	flex-direction: column;
+}
+
+.font-tool__row {
+	padding: 7px 0;
+	border-top: 1px solid #eee;
+}
+
+/* Kinds of text that are not on the current page */
+.font-tool__row.is-absent {
+	opacity: 0.5;
+}
+
+.font-tool__label {
+	display: block;
+	margin-bottom: 4px;
+	font-weight: 500;
+}
+
+/* Changed rows get a dot after their name */
+.font-tool__row.is-changed .font-tool__label::after {
+	content: " \2022";
+	color: #2563eb;
+}
+
+.font-tool__controls {
+	display: grid;
+	grid-template-columns: 1fr 58px 28px 30px 28px;
+	gap: 4px;
+}
+
+.font-tool input {
+	min-width: 0;
+	padding: 4px 6px;
+	border: 1px solid #ccc;
+	border-radius: 6px;
+	background: #fff;
+	color: #222;
+	font: inherit;
+}
+
+.font-tool input.is-invalid {
+	border-color: #d00;
+}
+
+.font-tool__flag,
+.font-tool__undo {
+	padding: 0;
+	border: 1px solid #ccc;
+	border-radius: 6px;
+	background: #fff;
+	color: #222;
+	font: 600 11px/1 system-ui, sans-serif;
+	cursor: pointer;
+}
+
+.font-tool__flag--bold {
+	font-size: 13px;
+	font-weight: 800;
+}
+
+.font-tool__flag[aria-pressed="true"] {
+	border-color: #2563eb;
+	background: #2563eb;
+	color: #fff;
+}
+
+.font-tool__undo {
+	font-size: 15px;
+}
+
+.font-tool__actions {
+	position: sticky;
+	bottom: -14px;
+	display: flex;
+	gap: 6px;
+	margin: 6px -14px -14px;
+	padding: 10px 14px 14px;
+	background: #fff;
+	border-top: 1px solid #eee;
+}
+
+.font-tool__actions button {
+	flex: 1;
+	padding: 6px 8px;
+	border: 1px solid #ccc;
+	border-radius: 6px;
+	background: #f6f6f6;
+	color: #222;
+	font: inherit;
+	cursor: pointer;
+}
+
+.font-tool__actions button:hover {
+	background: #ececec;
+}
+
+/* The text a row covers, while pointing at that row */
+.font-tool-highlight {
+	outline: 2px dashed #2563eb !important;
+	outline-offset: 3px;
+}
