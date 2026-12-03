@@ -48,9 +48,9 @@ At the top of `css/style.css`:
 
 ## Trying out fonts (font tool)
 
-Open any page with `?fonts` at the end of the address (for example `https://vilok-vii.github.io/portfolio/?fonts`). A round "A" button appears in the bottom right corner; it opens a panel with a row for every kind of text on the site (header name, navigation, headline, page titles, labels, body text, the paper, tags, buttons, captions and so on). Each row has a font field, a size in pixels, Bold and Capitals buttons, and a button to go back to the site's own style. Point at a row to outline that text on the page. Changes show live and are kept in your browser while you move between pages. Visitors never see the tool.
+Open any page with `?fonts` at the end of the address (for example `https://vilok-vii.github.io/portfolio/?fonts`). A round "A" button appears in the bottom right corner; it opens a panel with a row for every kind of text on the site (header name, navigation, headline, page titles, labels, body text, the paper, tags, buttons, captions and so on). Each row has a font dropdown, a size in pixels, Bold and Capitals buttons, and a button to go back to the site's own style. Point at a row to outline that text on the page. Changes show live and are kept in your browser while you move between pages. Visitors never see the tool.
 
-- The font field suggests the site's fonts and a few more; any other Google Font can be typed in by name and is loaded when picked (the field turns red if Google Fonts does not have it).
+- The font dropdown lists the fonts the site loads from Google Fonts (the link in `_layouts/default.html`). To offer another font, add it to that link and to `FONTS` in `js/font-tool.js`.
 - **Copy** puts the changes on the clipboard as CSS rules, ready to paste into `css/style.css` (or send them to whoever edits the site).
 - **Reset** goes back to the site's real fonts.
 - **Turn off** resets and hides the tool again (so does `?fonts=off`).

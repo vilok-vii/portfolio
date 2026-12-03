@@ -6,7 +6,7 @@
 // Choices are kept in this browser while browsing between pages; "Copy" puts
 // them on the clipboard as CSS rules to paste into css/style.css (or send them
 // to whoever edits the site).
-// Any Google Font can be typed in by name; it is loaded when picked.
+// The fonts to pick from are the ones the site loads (in _layouts/default.html).
 // To remove the tool: delete this file, its script tag in
 // _layouts/default.html and the "Font tool" block in css/style.css.
 (function () {
@@ -61,38 +61,14 @@
 		{ id: "footer", label: "Footer", sel: ".site-footer" }
 	];
 
-	// Suggestions in the font field. The site's own fonts come first; any other
-	// Google Font name can be typed in too.
-	const SITE_FONTS = ["Short Stack", "Rubik Mono One", "Cabin Sketch", "Caveat", "Special Elite"];
-	const MORE_FONTS = ["Palette Mosaic", "Permanent Marker", "Patrick Hand", "Gochi Hand", "Kalam", "Amatic SC", "Bangers", "Luckiest Guy", "Fredoka", "Baloo 2", "Rubik", "Inter", "Space Mono", "Courier Prime"];
+	// The fonts in the dropdown: the ones loaded from Google Fonts in _layouts/default.html
+	const FONTS = ["Short Stack", "Rubik Mono One", "Cabin Sketch", "Caveat", "Special Elite"];
 
 	let saved = {};
 	try {
 		saved = JSON.parse(store.get(STYLES_KEY) || "{}") || {};
 	} catch (e) {
 		saved = {};
-	}
-
-	// Loads a Google Font once; calls back with false if Google Fonts does not have it
-	const loaded = new Map(SITE_FONTS.map((f) => [f, Promise.resolve(true)]));
-	function loadFont(name) {
-		if (!loaded.has(name)) {
-			const family = encodeURIComponent(name).replace(/%20/g, "+");
-			const tryLink = (query) => new Promise((resolve) => {
-				const link = document.createElement("link");
-				link.rel = "stylesheet";
-				link.href = "https://fonts.googleapis.com/css2?family=" + query + "&display=swap";
-				link.onload = () => resolve(true);
-				link.onerror = () => {
-					link.remove();
-					resolve(false);
-				};
-				document.head.appendChild(link);
-			});
-			// Regular and bold where the font has both, otherwise whatever it has
-			loaded.set(name, tryLink(family + ":wght@400;700").then((ok) => ok || tryLink(family)));
-		}
-		return loaded.get(name);
 	}
 
 	// The chosen styles go in one style element, ahead of the site's own rules
@@ -118,8 +94,9 @@
 	function apply() {
 		ROLES.forEach((r) => {
 			const s = saved[r.id];
+			// A font no longer in the list (saved by an earlier version of the tool) is dropped
+			if (s && s.family && !FONTS.includes(s.family)) delete s.family;
 			if (s && !Object.keys(s).length) delete saved[r.id];
-			else if (s && s.family) loadFont(s.family);
 		});
 		styleEl.textContent = rulesFor(false);
 		store.set(STYLES_KEY, Object.keys(saved).length ? JSON.stringify(saved) : null);
@@ -135,8 +112,7 @@
 		"</button>" +
 		'<div class="font-tool__panel" id="font-tool-panel" role="dialog" aria-label="Fonts" hidden>' +
 		'<p class="font-tool__title">Fonts and sizes</p>' +
-		'<p class="font-tool__note">Pick a font from the list or type the name of any Google Font. Sizes are in pixels. Point at a row to outline that text on the page; greyed rows are not on this page.</p>' +
-		'<datalist id="font-tool-fonts">' + SITE_FONTS.concat(MORE_FONTS).map((f) => '<option value="' + f + '"></option>').join("") + "</datalist>" +
+		'<p class="font-tool__note">Sizes are in pixels. Point at a row to outline that text on the page; greyed rows are not on this page.</p>' +
 		'<div class="font-tool__rows"></div>' +
 		'<div class="font-tool__actions">' +
 		'<button type="button" data-action="copy">Copy</button>' +
@@ -161,7 +137,9 @@
 		row.innerHTML =
 			'<label class="font-tool__label" for="' + id + '">' + r.label + "</label>" +
 			'<div class="font-tool__controls">' +
-			'<input type="text" id="' + id + '" class="font-tool__family" list="font-tool-fonts" spellcheck="false" autocomplete="off" aria-label="' + r.label + ': font">' +
+			'<select id="' + id + '" class="font-tool__family" aria-label="' + r.label + ': font">' +
+			FONTS.map((f) => '<option value="' + f + '" style="font-family: \'' + f + '\'">' + f + "</option>").join("") +
+			"</select>" +
 			'<input type="number" class="font-tool__size" min="6" max="240" step="1" aria-label="' + r.label + ': size in pixels">' +
 			'<button type="button" class="font-tool__flag font-tool__flag--bold" aria-pressed="false" title="Bold" aria-label="' + r.label + ': bold">B</button>' +
 			'<button type="button" class="font-tool__flag" aria-pressed="false" title="Capitals" aria-label="' + r.label + ': capitals">AA</button>' +
@@ -178,15 +156,7 @@
 			apply();
 			refresh();
 		}
-		family.addEventListener("change", () => {
-			const name = family.value.trim();
-			if (!name) return;
-			family.classList.remove("is-invalid");
-			loadFont(name).then((ok) => {
-				family.classList.toggle("is-invalid", !ok);
-				if (ok) change("family", name);
-			});
-		});
+		family.addEventListener("change", () => change("family", family.value));
 		size.addEventListener("input", () => {
 			const value = Math.round(Number(size.value));
 			if (value >= 6 && value <= 240) change("size", value);
@@ -195,7 +165,6 @@
 		caps.addEventListener("click", () => change("caps", caps.getAttribute("aria-pressed") !== "true"));
 		undo.addEventListener("click", () => {
 			delete saved[r.id];
-			family.classList.remove("is-invalid");
 			apply();
 			refresh();
 		});
@@ -218,7 +187,8 @@
 			row.classList.toggle("is-changed", Boolean(saved[role.id]));
 			row.classList.toggle("is-absent", !el);
 			const cs = el ? getComputedStyle(el) : null;
-			if (document.activeElement !== family) family.value = s.family || (cs ? firstFamily(cs.fontFamily) : "");
+			// Shows the font in use; empty when the text is not on this page or uses another font
+			family.value = s.family || (cs ? firstFamily(cs.fontFamily) : "");
 			if (document.activeElement !== size) size.value = s.size || (cs ? Math.round(parseFloat(cs.fontSize)) : "");
 			const isBold = s.bold !== undefined ? s.bold : Boolean(cs && parseInt(cs.fontWeight, 10) >= 600);
 			const isCaps = s.caps !== undefined ? s.caps : Boolean(cs && cs.textTransform === "uppercase");
