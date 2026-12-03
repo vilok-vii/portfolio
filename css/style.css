@@ -938,6 +938,10 @@ img.ph {
 
 .about .ph {
 	aspect-ratio: 4 / 5;
+	/* White photo border, like the images on the home page */
+	border: 16px solid #fff;
+	border-radius: 0;
+	box-shadow: 0 14px 22px -6px rgba(0, 0, 0, 0.35);
 }
 
 .about__body {
