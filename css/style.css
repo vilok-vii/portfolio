@@ -38,8 +38,8 @@
 	/* Film grain over the whole page (0 = off) */
 	--grain-opacity: 0.1;
 
+	--font-cabin-sketch: "Cabin Sketch", sans-serif;
 	--font-caveat: "Caveat", cursive;
-	--font-palette-mosaic: "Palette Mosaic", system-ui, sans-serif;
 	--font-rubik-mono: "Rubik Mono One", system-ui, sans-serif;
 	--font-short-stack: "Short Stack", "Comic Sans MS", cursive;
 	--font-special-elite: "Special Elite", "Courier New", monospace;
@@ -515,7 +515,8 @@ img.ph {
 .hero h1 {
 	/* Wide enough for "I'm a UI/UX designer" on the first line */
 	max-width: 15em;
-	font-family: var(--font-palette-mosaic);
+	font-family: var(--font-cabin-sketch);
+	font-weight: 700;
 	font-size: clamp(30px, 5vw, 52px);
 	line-height: 1.1;
 	text-transform: uppercase;
