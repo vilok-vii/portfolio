@@ -1753,7 +1753,8 @@ html.is-doodling * {
 }
 
 .font-tool button:focus-visible,
-.font-tool input:focus-visible {
+.font-tool input:focus-visible,
+.font-tool select:focus-visible {
 	outline: 2px solid #2563eb;
 	outline-offset: 2px;
 }
@@ -1819,7 +1820,8 @@ html.is-doodling * {
 	gap: 4px;
 }
 
-.font-tool input {
+.font-tool input,
+.font-tool select {
 	min-width: 0;
 	padding: 4px 6px;
 	border: 1px solid #ccc;
@@ -1827,10 +1829,6 @@ html.is-doodling * {
 	background: #fff;
 	color: #222;
 	font: inherit;
-}
-
-.font-tool input.is-invalid {
-	border-color: #d00;
 }
 
 .font-tool__flag,
