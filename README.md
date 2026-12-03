@@ -30,7 +30,7 @@ assets/images/        Images (noise.png = grain texture)
 assets/images/buddy/  Pixel character on the home page (idle and talking frames, speech bubble; drawn at 5x/6x)
 assets/files/         Downloads; the Resume link in the navigation opens Vilmos_Horvath_Resume.pdf
 js/site.js            Mobile menu, dark mode toggle, tooltips
-js/doodle.js          Drawing with the right mouse button
+js/doodle.js          Drawing with the right mouse button; scribbles on the home page
 js/font-tool.js       Live font and size tool, only after ?fonts
 404.html              Not-found page; forwards old /en/ and /hu/ links
 ```
