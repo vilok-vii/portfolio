@@ -513,9 +513,12 @@ img.ph {
 }
 
 .hero h1 {
-	max-width: 20ch;
+	/* Wide enough for "I'm a UI/UX designer" on the first line */
+	max-width: 15em;
+	font-family: var(--font-palette-mosaic);
 	font-size: clamp(30px, 5vw, 52px);
 	line-height: 1.1;
+	text-transform: uppercase;
 }
 
 /* Custom tooltip: put .tip__box inside a .tip and it shows above it on hover or keyboard focus */
