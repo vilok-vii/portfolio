@@ -47,7 +47,7 @@
 	/* Where each font is used */
 	--font: var(--font-short-stack);         /* body text */
 	--font-display: var(--font-rubik-mono);  /* headings */
-	--font-brand: var(--font-palette-mosaic); /* name in the header */
+	--font-brand: var(--font-rubik-mono);    /* name in the header (Palette Mosaic has no á) */
 	--font-hand: var(--font-caveat);         /* handwritten notes: greetings, tooltips, captions */
 	--font-type: var(--font-special-elite);  /* typewriter: navigation, buttons, labels, tags, facts */
 
@@ -253,7 +253,7 @@ img.ph {
 
 .brand__name {
 	font-family: var(--font-brand);
-	font-size: 20px;
+	font-size: 18px;
 }
 
 .brand__tagline {
