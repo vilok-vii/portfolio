@@ -62,7 +62,7 @@
 	];
 
 	// The fonts in the dropdown: the ones loaded from Google Fonts in _layouts/default.html
-	const FONTS = ["Short Stack", "Rubik Mono One", "Cabin Sketch", "Caveat", "Special Elite"];
+	const FONTS = ["Short Stack", "Sigmar One", "Rubik Mono One", "Cabin Sketch", "Caveat", "Special Elite"];
 
 	let saved = {};
 	try {
