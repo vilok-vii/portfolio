@@ -942,6 +942,8 @@ img.ph {
 	border: 16px solid #fff;
 	border-radius: 0;
 	box-shadow: 0 14px 22px -6px rgba(0, 0, 0, 0.35);
+	/* Tilted left like a photo, as much as the home page images */
+	transform: rotate(-4deg);
 }
 
 .about__body {
