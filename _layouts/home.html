@@ -29,7 +29,10 @@ layout: default
 					<div class="showcase__body">
 						<span class="label">{{ t.categories[p.category] }} · {{ p.role }} · {{ p.year }}</span>
 						<h3><a href="{{ p.url | relative_url }}">{{ p.title }}</a></h3>
-						<p class="muted">{{ p.summary }}</p>
+						<div class="paper">
+							<div class="paper__sheet" aria-hidden="true"></div>
+							<p>{{ p.summary }}</p>
+						</div>
 						{%- if p.responsibilities or p.skills %}
 						<div class="showcase__focus">
 							{%- if p.responsibilities %}

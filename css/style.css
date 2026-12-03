@@ -974,7 +974,8 @@ img.ph {
 }
 
 /* ==========================================================================
-	About page: the bio on a sheet of ruled notebook paper
+	Ruled notebook paper with a torn bottom edge: the About page bio and the
+	project descriptions on the home page
 	========================================================================== */
 .paper {
 	/* Height of one ruled line; the text sits on the rules */
@@ -993,6 +994,7 @@ img.ph {
 	line-height: var(--rule);
 	/* The paper stays white in dark mode, so the text and tooltip stay dark on it */
 	--text: var(--paper-ink);
+	--muted: color-mix(in srgb, var(--paper-ink) 75%, #fff);
 	--surface: #fff;
 	--line: #d8d4cc;
 	color: var(--paper-ink);
