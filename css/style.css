@@ -39,6 +39,11 @@
 	--grain-opacity: 0.1;
 
 	--font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	--font-caveat: "Caveat", cursive;
+	--font-palette-mosaic: "Palette Mosaic", system-ui, sans-serif;
+	--font-rubik-mono: "Rubik Mono One", system-ui, sans-serif;
+	--font-short-stack: "Short Stack", "Comic Sans MS", cursive;
+	--font-special-elite: "Special Elite", "Courier New", monospace;
 
 	--max: 1280px;
 	--gutter: clamp(16px, 4vw, 40px);
