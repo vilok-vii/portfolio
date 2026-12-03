@@ -1,10 +1,10 @@
 // Doodling: hold the right mouse button and drag anywhere on the page to draw.
 // Drawings stay (and scroll with the page) until it is reloaded or left,
 // or until the eraser button in the bottom left corner clears them.
-// The parts of a line drawn on a home page project image stick to that image:
-// they are drawn on a small canvas inside the image, so the browser tilts and
-// grows them with it on hover (like ink on paper) with no delay, and they stop
-// at its edges. The images sit above the page drawings, so the parts drawn
+// The parts of a line drawn on a home page project image, or on a letter of the
+// home page headline, stick to it: they are drawn on a small canvas inside it,
+// so the browser tilts and grows them with it on hover (like ink on paper) with
+// no delay, and they stop at its edges. The images sit above the page drawings, so the parts drawn
 // beside an image pass under it.
 // The browser's right-click menu: a right-click without dragging still opens
 // it where the browser allows (Windows); Shift + right-click always does.
@@ -17,7 +17,7 @@
 	const WIDTH = 4;
 	const MOVE_THRESHOLD = 4; // px before a right-press counts as drawing
 	const MENU_GRACE = 700; // ms after a line during which the menu stays blocked
-	const SURFACES = ".showcase__media"; // elements a line sticks to when started on them
+	const SURFACES = ".showcase__media, .hero__letter"; // elements a line sticks to when drawn on them
 
 	const root = document.documentElement;
 	const canvas = document.createElement("canvas");

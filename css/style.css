@@ -530,12 +530,16 @@ img.ph {
 }
 
 .hero__letter {
+	/* position: drawings on a letter (js/doodle.js) are placed inside it */
+	position: relative;
 	display: inline-block;
 	transition: transform 0.15s ease-out;
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
 	.hero__letter:hover {
+		/* Above its neighbours, with any ink on it */
+		z-index: 1;
 		transform: scale(1.18) rotate(var(--tilt, 8deg));
 	}
 }
@@ -1566,7 +1570,7 @@ img.ph {
 	pointer-events: none;
 }
 
-/* Ink on a home page project image: a canvas inside the image, so it moves with it.
+/* Ink on a home page project image or headline letter: a canvas inside it, so it moves with it.
 	The images sit above the page drawings (but below the header), so lines drawn
 	beside an image pass under it. */
 .doodle-surface {
