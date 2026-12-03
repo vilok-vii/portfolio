@@ -32,6 +32,7 @@ assets/images/buddy/  Pixel character on the home page (idle and talking frames,
 assets/files/         Downloads; the Resume link in the navigation opens Vilmos_Horvath_Resume.pdf
 js/site.js            Mobile menu, dark mode toggle, tooltips
 js/doodle.js          Drawing with the right mouse button
+js/font-tool.js       Live font and size tool, only after ?fonts
 404.html              Not-found page; forwards old /en/ and /hu/ links
 chimera/              Built CHIMERA web app (Hungarian), copied from the chimera-vocal-synth fork
 ```
@@ -60,6 +61,17 @@ At the top of `css/style.css`:
 - `--header-bg`, `--header-text`, `--header-accent`: colour of the header bar, its text and the current-page underline (yellow with dark text and a red underline; a dark muted yellow in dark mode).
 - `--grain-opacity`: strength of the film-grain texture (`assets/images/noise.png`) laid over the page. `0` turns it off.
 - Dark-mode colours are in the `:root[data-theme="dark"]` block just below. The site starts in light mode; visitors switch with the moon/sun button in the header, and their choice is remembered.
+
+## Trying out fonts (font tool)
+
+Open any page with `?fonts` at the end of the address (for example `https://vilok-vii.github.io/portfolio/?fonts`). A round "A" button appears in the bottom right corner; it opens a panel with a row for every kind of text on the site (header name, navigation, headline, page titles, labels, body text, the paper, tags, buttons, captions and so on). Each row has a font field, a size in pixels, Bold and Capitals buttons, and a button to go back to the site's own style. Point at a row to outline that text on the page. Changes show live and are kept in your browser while you move between pages. Visitors never see the tool.
+
+- The font field suggests the site's fonts and a few more; any other Google Font can be typed in by name and is loaded when picked (the field turns red if Google Fonts does not have it).
+- **Copy** puts the changes on the clipboard as CSS rules, ready to paste into `css/style.css` (or send them to whoever edits the site).
+- **Reset** goes back to the site's real fonts.
+- **Turn off** resets and hides the tool again (so does `?fonts=off`).
+
+The tool lives in `js/font-tool.js` and the "Font tool" block at the end of `css/style.css`.
 
 ## Changing text
 
