@@ -519,6 +519,25 @@ img.ph {
 	font-size: clamp(30px, 5vw, 52px);
 	line-height: 1.1;
 	text-transform: uppercase;
+	/* Plain arrow over the headline, not the text cursor */
+	cursor: default;
+}
+
+/* Headline letters (split up by js/site.js): each one grows and tilts a
+	little in its own random direction when the pointer is over it */
+.hero__word {
+	white-space: nowrap;
+}
+
+.hero__letter {
+	display: inline-block;
+	transition: transform 0.15s ease-out;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+	.hero__letter:hover {
+		transform: scale(1.18) rotate(var(--tilt, 8deg));
+	}
 }
 
 /* Custom tooltip: put .tip__box inside a .tip and it shows above it on hover or keyboard focus */
