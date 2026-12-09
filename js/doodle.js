@@ -1,6 +1,8 @@
 // Doodling: hold the right mouse button and drag anywhere on the page to draw.
-// Drawings stay (and scroll with the page) until it is reloaded or left,
-// or until the eraser button in the bottom left corner clears them.
+// Drawings stay until the page is reloaded or left, or until the eraser button
+// in the bottom left corner clears them. They are drawn on an SVG layer that
+// covers the whole page, so the browser scrolls them with the content (no lag,
+// and the sticky header slides over them like over the text).
 // The parts of a line drawn on a home page project image stick to that image:
 // they are drawn on a small canvas inside the image, so the browser tilts and
 // grows them with it on hover (like ink on paper) with no delay, and they stop
@@ -8,9 +10,10 @@
 // beside an image pass under it.
 // The browser's right-click menu: a right-click without dragging still opens
 // it where the browser allows (Windows); Shift + right-click always does.
-// On the home page a few blue scribbles are drawn in when the page loads
+// On the home page a few scribbles are drawn in when the page loads
 // (see SCRIBBLES below); they sit on the page like any other drawing, and
 // the eraser clears them too. They come back when the page is reloaded.
+// Every line takes a random colour from the palette.
 // To remove the feature: delete this file, its script tag in
 // _layouts/default.html and the "Doodling" block in css/style.css.
 (function () {
@@ -18,17 +21,20 @@
 	// the scribbles and the eraser are there on every device
 	const canDraw = window.matchMedia("(pointer: fine)").matches;
 
-	const WIDTH = 4;
+	const WIDTH = 3.5; // every line, drawn by hand or a scribble
 	const MOVE_THRESHOLD = 4; // px before a right-press counts as drawing
 	const MENU_GRACE = 700; // ms after a line during which the menu stays blocked
 	const SURFACES = ".showcase__media"; // elements a line sticks to when started on them
 
 	const root = document.documentElement;
-	const canvas = document.createElement("canvas");
-	canvas.className = "doodle";
-	canvas.setAttribute("aria-hidden", "true");
-	document.body.appendChild(canvas);
-	const ctx = canvas.getContext("2d");
+	const SVG_NS = "http://www.w3.org/2000/svg";
+	const layer = document.createElementNS(SVG_NS, "svg");
+	layer.setAttribute("class", "doodle");
+	layer.setAttribute("aria-hidden", "true");
+	layer.style.strokeWidth = WIDTH + "px";
+	document.body.appendChild(layer);
+	// Only for measuring the letters of hand-lettered scribbles
+	const measure = document.createElement("canvas").getContext("2d");
 
 	// Eraser button in the bottom left corner; shows up once something is drawn
 	const eraser = document.createElement("button");
@@ -48,7 +54,6 @@
 	let start = null; // where the right button went down
 	let moved = false; // whether the current right-press has drawn anything
 	let lastLineEnd = -Infinity; // when the last line was finished
-	let colorIndex = 0;
 	let frame = 0;
 
 	// Page position of an element's untransformed box (offsets ignore transforms)
@@ -103,12 +108,35 @@
 		strokes.push(stroke);
 	}
 
-	// Each stroke takes the next colour from the palette
+	// Each line takes a random palette colour, never the same as the line before.
+	// Colours are kept as names, so they follow the palette (and dark mode).
+	const COLORS = ["--red", "--blue", "--yellow"];
+	let lastColor = null;
 	function nextColor() {
-		const names = ["--red", "--blue", "--yellow"];
-		const value = getComputedStyle(root).getPropertyValue(names[colorIndex % names.length]).trim();
-		colorIndex++;
-		return value || "#a00d39";
+		const choices = COLORS.filter((c) => c !== lastColor);
+		lastColor = choices[Math.floor(Math.random() * choices.length)];
+		return lastColor;
+	}
+
+	function colorValue(name) {
+		return getComputedStyle(root).getPropertyValue(name).trim() || "#a00d39";
+	}
+
+	// A line through the midpoints between samples, as SVG path data
+	function svgPath(pts) {
+		const f = (n) => Math.round(n * 10) / 10;
+		let d = "M" + f(pts[0].x) + " " + f(pts[0].y);
+		for (let i = 1; i < pts.length - 1; i++) {
+			const mx = (pts[i].x + pts[i + 1].x) / 2;
+			const my = (pts[i].y + pts[i + 1].y) / 2;
+			d += "Q" + f(pts[i].x) + " " + f(pts[i].y) + " " + f(mx) + " " + f(my);
+		}
+		const end = pts[pts.length - 1];
+		return d + "L" + f(end.x) + " " + f(end.y);
+	}
+
+	function svgLine(pts, color) {
+		return '<path d="' + svgPath(pts) + '" style="stroke: var(' + color + ')"/>';
 	}
 
 	// Traces a stroke as a smooth line through the midpoints between samples
@@ -146,17 +174,17 @@
 	}
 
 	// ---------------------------------------------------------------------
-	// Scribbles: blue marks drawn around the home page text when it loads.
+	// Scribbles: marks drawn around the home page text when it loads.
 	// Each one is worked out from where its text is right now, so they move
 	// with the layout when the window is resized. They are kept in page
 	// coordinates like the page drawings, and drawn in one after another.
 
-	const SCRIBBLE_WIDTH = 3;
 	const SCRIBBLE_SPEED = 0.9; // px of line per ms while drawing in
 	const SCRIBBLE_PAUSE = 120; // ms between scribbles
 	let scribbles = [];
 	let scribblesOn = true; // false once erased
 	let scribblesStart = Infinity; // when drawing in started (Infinity: not yet)
+	let scribbleColors = []; // one random colour per scribble, picked once per page load
 
 	// The same small wobble every time the page loads
 	function wobble(seed) {
@@ -187,6 +215,42 @@
 		return { left: r.left + scrollX, top: r.top + scrollY, right: r.right + scrollX, bottom: r.bottom + scrollY, width: r.width, height: r.height };
 	}
 
+	// Where some words in an element are, one box per line they take up
+	// (in page coordinates), or none when the words are not there
+	function wordBoxes(el, pattern) {
+		if (!el) return [];
+		const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+		const nodes = [];
+		let text = "";
+		while (walker.nextNode()) {
+			nodes.push({ node: walker.currentNode, from: text.length });
+			text += walker.currentNode.textContent;
+		}
+		const match = pattern.exec(text);
+		if (!match) return [];
+		const at = (offset) => {
+			const n = nodes.filter((x) => x.from <= offset).pop();
+			return [n.node, Math.min(offset - n.from, n.node.textContent.length)];
+		};
+		const range = document.createRange();
+		range.setStart(...at(match.index));
+		range.setEnd(...at(match.index + match[0].length));
+		const lines = [];
+		for (const r of range.getClientRects()) {
+			if (!r.width) continue;
+			const box = { left: r.left + scrollX, top: r.top + scrollY, right: r.right + scrollX, bottom: r.bottom + scrollY, height: r.height };
+			const line = lines.find((l) => Math.abs(l.top - box.top) < box.height / 2);
+			if (line) {
+				line.left = Math.min(line.left, box.left);
+				line.right = Math.max(line.right, box.right);
+				line.bottom = Math.max(line.bottom, box.bottom);
+			} else {
+				lines.push(box);
+			}
+		}
+		return lines;
+	}
+
 	// A line through points made by f(t) for t from 0 to 1, with a little hand wobble
 	function path(f, steps, seed, shake) {
 		const rnd = wobble(seed);
@@ -207,18 +271,18 @@
 	// The scribbles, in the order they are drawn in. Each returns its lines
 	// (and text) for the current layout, or nothing when its text is not on the page.
 	const SCRIBBLES = [
-		// A curvy underline under "Vilmos" in the greeting, with a flick at the end
+		// A curvy underline under "Vilmos" in the greeting: arched, with a flick down at the end
 		() => {
 			const b = pageBox(document.querySelector(".hero__hello .tip"));
 			if (!b) return [];
 			return [path((t) => ({
 				x: b.left - 2 + t * (b.width + 8),
-				y: b.bottom + 5 + Math.sin(Math.PI * t) * 3 - Math.max(0, t - 0.88) * 60
+				y: b.bottom + 4 - Math.sin(Math.PI * t) * 3 + Math.max(0, t - 0.88) * 60
 			}), 24, 11, 0.8)];
 		},
 		// Three little marks beside the headline, like it is shouting
 		() => {
-			const first = pageBox(document.querySelector(".hero h1 .hero__letter"));
+			const first = wordBoxes(document.querySelector(".hero h1"), /\S/)[0];
 			if (!first) return [];
 			const ax = first.left - 4;
 			const ay = first.top + first.height * 0.3;
@@ -233,22 +297,8 @@
 		},
 		// Two wavy lines under "VIDEO GAMES!" (one pair per line of text, if it wraps)
 		() => {
-			const words = Array.from(document.querySelectorAll(".hero h1 .hero__word"))
-				.filter((w) => /^(video|games!?)$/i.test(w.textContent.trim()))
-				.map(pageBox)
-				.filter(Boolean);
-			if (!words.length) return [];
-			const rows = [];
-			words.forEach((w) => {
-				const row = rows.find((r) => Math.abs(r.top - w.top) < w.height / 2);
-				if (row) {
-					row.left = Math.min(row.left, w.left);
-					row.right = Math.max(row.right, w.right);
-					row.bottom = Math.max(row.bottom, w.bottom);
-				} else {
-					rows.push(Object.assign({}, w));
-				}
-			});
+			const rows = wordBoxes(document.querySelector(".hero h1"), /video games!?/i);
+			if (!rows.length) return [];
 			const lines = [];
 			rows.forEach((r, i) => {
 				const w = r.right - r.left;
@@ -306,10 +356,11 @@
 	// Works out every scribble for the current layout, with when each is drawn in
 	function layoutScribbles() {
 		if (!scribblesOn) return;
-		const color = getComputedStyle(root).getPropertyValue("--blue").trim() || "#33a7c1";
+		if (!scribbleColors.length) scribbleColors = SCRIBBLES.map(() => nextColor());
 		let at = 0;
 		scribbles = [];
-		SCRIBBLES.forEach((make) => {
+		SCRIBBLES.forEach((make, n) => {
+			const color = scribbleColors[n];
 			make().forEach((item) => {
 				const length = item.text ? item.text.length * 14 : lineLength(item);
 				scribbles.push({ item, color, at, length });
@@ -331,70 +382,51 @@
 	}
 
 	// Hand-lettered text: letter by letter, spaced out, each a little off the line
-	function drawLetters(item, color, shown) {
+	function svgLetters(item, color, shown) {
 		const rnd = wobble(item.seed);
-		ctx.save();
-		ctx.fillStyle = color;
-		ctx.font = "500 " + item.size + "px Caveat, cursive";
-		ctx.textBaseline = "alphabetic";
-		const widths = Array.from(item.text).map((ch) => ctx.measureText(ch).width + item.spacing);
+		measure.font = "500 " + item.size + "px Caveat, cursive";
+		const chars = Array.from(item.text);
+		const widths = chars.map((ch) => measure.measureText(ch).width + item.spacing);
 		const total = widths.reduce((a, w) => a + w, 0) - item.spacing;
-		ctx.translate(item.right - total, item.y);
-		ctx.rotate(item.tilt);
+		const deg = (rad) => Math.round(rad * 1800 / Math.PI) / 10;
+		let out = '<g transform="translate(' + (item.right - total) + " " + item.y + ") rotate(" + deg(item.tilt) + ')" style="fill: var(' + color + "); font: 500 " + item.size + 'px Caveat, cursive">';
 		let x = 0;
-		Array.from(item.text).forEach((ch, i) => {
+		chars.forEach((ch, i) => {
 			const dy = rnd() * 4;
 			const da = rnd() * 0.25;
-			if (i < shown) {
-				ctx.save();
-				ctx.translate(x, dy);
-				ctx.rotate(da);
-				ctx.fillText(ch, 0, 0);
-				ctx.restore();
+			if (i < shown && ch !== " ") {
+				const safe = ch === "&" ? "&amp;" : ch === "<" ? "&lt;" : ch;
+				out += '<text transform="translate(' + Math.round(x * 10) / 10 + " " + Math.round(dy * 10) / 10 + ") rotate(" + deg(da) + ')">' + safe + "</text>";
 			}
 			x += widths[i];
 		});
-		ctx.restore();
+		return out + "</g>";
 	}
 
-	// Draws the scribbles on the page canvas (the context is in page coordinates)
-	function drawScribbles() {
+	// The scribbles as they are drawn in so far, as SVG
+	function svgScribbles() {
 		const elapsed = performance.now() - scribblesStart;
-		ctx.lineWidth = SCRIBBLE_WIDTH;
+		let out = "";
 		for (const s of scribbles) {
 			const done = Math.min(1, (elapsed - s.at) * SCRIBBLE_SPEED / s.length);
 			if (done <= 0) continue;
 			if (s.item.text) {
-				drawLetters(s.item, s.color, Math.ceil(done * s.item.text.length));
-				continue;
+				out += svgLetters(s.item, s.color, Math.ceil(done * s.item.text.length));
+			} else {
+				out += svgLine(s.item.slice(0, Math.max(2, Math.ceil(done * s.item.length))), s.color);
 			}
-			const pts = s.item.slice(0, Math.max(2, Math.ceil(done * s.item.length)));
-			ctx.strokeStyle = s.color;
-			trace(ctx, pts);
-			ctx.stroke();
 		}
-		ctx.lineWidth = WIDTH;
+		return out;
 	}
 
 	// ---------------------------------------------------------------------
 
 	function draw() {
 		frame = 0;
-		const dpr = window.devicePixelRatio || 1;
-		ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-		ctx.clearRect(0, 0, innerWidth, innerHeight);
-		ctx.lineCap = "round";
-		ctx.lineJoin = "round";
-		ctx.lineWidth = WIDTH;
-		ctx.translate(-scrollX, -scrollY);
-		drawScribbles();
-		// Page strokes on the page canvas
-		for (const s of strokes) {
-			if (s.surface) continue;
-			ctx.strokeStyle = s.color;
-			trace(ctx, s.points);
-			ctx.stroke();
-		}
+		// Scribbles and page strokes on the page layer, in page coordinates
+		let out = svgScribbles();
+		for (const s of strokes) if (!s.surface) out += svgLine(s.points, s.color);
+		layer.innerHTML = out;
 		// Surface strokes on each surface's canvas, in the surface's own coordinates
 		const surfaces = new Set(surfaceCanvases.keys());
 		for (const s of strokes) if (s.surface) surfaces.add(s.surface);
@@ -410,7 +442,7 @@
 				if (s.surface !== el) continue;
 				// As wide on screen as a page line was when it was drawn
 				sc.lineWidth = WIDTH / (s.scale || 1);
-				sc.strokeStyle = s.color;
+				sc.strokeStyle = colorValue(s.color);
 				trace(sc, s.points);
 				sc.stroke();
 			}
@@ -421,12 +453,6 @@
 		if (!frame) frame = requestAnimationFrame(draw);
 	}
 
-	function resize() {
-		const dpr = window.devicePixelRatio || 1;
-		canvas.width = Math.round(innerWidth * dpr);
-		canvas.height = Math.round(innerHeight * dpr);
-		redraw();
-	}
 
 	if (canDraw) {
 		document.addEventListener("pointerdown", (e) => {
@@ -498,12 +524,12 @@
 		redraw();
 	});
 
-	window.addEventListener("scroll", redraw, { passive: true });
-	window.addEventListener("resize", () => {
-		layoutScribbles();
-		resize();
-	});
-	resize();
+	// The scribbles follow their text whenever the layout changes
+	// (window size, images and fonts loading, the menu opening)
+	if (window.ResizeObserver) new ResizeObserver(layoutScribbles).observe(document.body);
+	window.addEventListener("resize", layoutScribbles);
+	// Colours follow the palette, which changes with dark mode
+	new MutationObserver(redraw).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
 	// Fonts change where the text sits, so the scribbles wait for them
 	(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
 		layoutScribbles();

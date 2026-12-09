@@ -34,45 +34,6 @@ document.addEventListener("keydown", (e) => {
 	document.querySelectorAll(".tip:hover, .tip:focus").forEach((tip) => tip.classList.add("tip--dismissed"));
 });
 
-// Home page headline: wrap each letter in a span so it can grow and tilt on hover.
-// Every hover picks a new random tilt, to the left or to the right.
-(function () {
-	const title = document.querySelector(".hero h1");
-	if (!title) return;
-	// Screen readers read the headline as one piece of text, not letter by letter
-	title.setAttribute("aria-label", title.textContent.trim());
-	const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
-	const texts = [];
-	while (walker.nextNode()) texts.push(walker.currentNode);
-	texts.forEach((node) => {
-		const frag = document.createDocumentFragment();
-		node.textContent.split(/(\s+)/).forEach((part) => {
-			if (!part) return;
-			if (/^\s+$/.test(part)) {
-				frag.appendChild(document.createTextNode(part));
-				return;
-			}
-			const word = document.createElement("span");
-			word.className = "hero__word";
-			word.setAttribute("aria-hidden", "true");
-			for (const ch of part) {
-				const letter = document.createElement("span");
-				letter.className = "hero__letter";
-				letter.textContent = ch;
-				word.appendChild(letter);
-			}
-			frag.appendChild(word);
-		});
-		node.replaceWith(frag);
-	});
-	title.addEventListener("mouseover", (e) => {
-		const letter = e.target.closest(".hero__letter");
-		if (!letter || letter.contains(e.relatedTarget)) return;
-		const angle = 5 + Math.random() * 9;
-		letter.style.setProperty("--tilt", (Math.random() < 0.5 ? -angle : angle).toFixed(1) + "deg");
-	});
-})();
-
 // Dark mode toggle. Light is the default; the choice is remembered.
 // (A small script in the page head applies a saved choice before the page draws.)
 (function () {
