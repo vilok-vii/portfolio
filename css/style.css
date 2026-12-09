@@ -736,7 +736,7 @@ img.ph {
 	width: 270px;
 	height: 150px;
 	padding: 20px 34px 54px;
-	background: url("../assets/images/buddy/bubble.png") no-repeat;
+	background: url("../assets/images/buddy/bubble.svg") no-repeat;
 	color: #23211f;
 	font-family: var(--font-hand);
 	font-size: 19px;
