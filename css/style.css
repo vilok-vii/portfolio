@@ -992,6 +992,36 @@ img.ph {
 	margin: 0;
 }
 
+/* A strip of beige artist tape across the top, as if the sheet were taped to the wall.
+	The ends are zigzagged like torn tape; it is see-through, so the rules show through it. */
+.paper::after {
+	content: "";
+	position: absolute;
+	top: -14px;
+	left: 50%;
+	z-index: 1;
+	width: min(140px, 40%);
+	height: 30px;
+	background:
+		/* Faint lengthwise fibres */
+		repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.14) 0 2px, transparent 2px 5px),
+		/* A little darker along the edges, where tape catches the light */
+		linear-gradient(to bottom, rgba(120, 90, 40, 0.12), transparent 25%, transparent 75%, rgba(120, 90, 40, 0.12)),
+		rgba(214, 188, 132, 0.7);
+	clip-path: polygon(0% 0.0%, 3% 8.33%, 0% 16.67%, 3% 25.0%, 0% 33.33%, 3% 41.67%, 0% 50.0%, 3% 58.33%, 0% 66.67%, 3% 75.0%, 0% 83.33%, 3% 91.67%, 0% 100.0%, 100% 100.0%, 97% 91.67%, 100% 83.33%, 97% 75.0%, 100% 66.67%, 97% 58.33%, 100% 50.0%, 97% 41.67%, 100% 33.33%, 97% 25.0%, 100% 16.67%, 97% 8.33%, 100% 0.0%);
+	transform: translateX(-50%) rotate(var(--tape-tilt, -2deg));
+	pointer-events: none;
+}
+
+/* Every other sheet is taped at a different angle */
+.showcase__item:nth-of-type(even) .paper {
+	--tape-tilt: 2.5deg;
+}
+
+.about .paper {
+	--tape-tilt: -3deg;
+}
+
 /* One empty ruled line between paragraphs */
 .paper p + p {
 	margin-top: var(--rule);
@@ -1004,6 +1034,8 @@ img.ph {
 	inset: 0;
 	z-index: -1;
 	filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.28));
+	/* No shadow above the top edge: the sheet hangs from its tape */
+	clip-path: inset(0 -40px -40px -40px);
 }
 
 .paper__sheet::before {
