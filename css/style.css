@@ -729,9 +729,9 @@ img.ph {
 .buddy__bubble {
 	position: absolute;
 	z-index: 42;
-	/* The tail's point (124, 154 in the 270 × 162 image) sits just above the head */
+	/* The tail's point (50, 154 in the 270 × 162 image) sits just above the head */
 	bottom: calc(100% - 6px);
-	left: -70px;
+	left: 12px;
 	display: grid;
 	place-items: center;
 	width: 270px;
@@ -748,7 +748,7 @@ img.ph {
 	opacity: 0;
 	visibility: hidden;
 	transform: scale(0.8);
-	transform-origin: 46% 95%;
+	transform-origin: 18% 95%;
 	transition: opacity 0.15s ease, transform 0.15s ease, visibility 0s linear 0.15s;
 }
 
