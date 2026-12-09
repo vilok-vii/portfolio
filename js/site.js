@@ -12,6 +12,13 @@
 	}
 })();
 
+// Responsibilities and skills are slips of paper (see .project-focus li in style.css).
+// Each one is turned a little, a random amount between 0.5 and 2 degrees, the other way from the one above it.
+document.querySelectorAll(".project-focus li, .showcase__focus li").forEach((li, i) => {
+	const tilt = (0.5 + Math.random() * 1.5) * (i % 2 ? 1 : -1);
+	li.style.setProperty("--note-tilt", tilt.toFixed(2) + "deg");
+});
+
 // Tooltips (.tip): Escape hides an open one until the pointer or focus leaves it.
 // A tooltip opens below its word when the header would cover it above.
 document.querySelectorAll(".tip").forEach((tip) => {
