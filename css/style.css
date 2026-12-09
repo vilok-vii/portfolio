@@ -991,6 +991,8 @@ img.ph {
 	--paper-ink: #23211f;
 	position: relative;
 	isolation: isolate;
+	/* Room for the tape, which sticks out 28px above the sheet */
+	margin-top: 26px;
 	padding: var(--paper-top) 24px calc(var(--rule) * 2) calc(var(--margin-x) + 18px);
 	font-size: 17px;
 	line-height: var(--rule);
