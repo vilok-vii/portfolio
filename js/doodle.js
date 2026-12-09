@@ -33,8 +33,6 @@
 	layer.setAttribute("aria-hidden", "true");
 	layer.style.strokeWidth = WIDTH + "px";
 	document.body.appendChild(layer);
-	// Only for measuring the letters of hand-lettered scribbles
-	const measure = document.createElement("canvas").getContext("2d");
 
 	// Eraser button in the bottom left corner; shows up once something is drawn
 	const eraser = document.createElement("button");
@@ -268,6 +266,65 @@
 		return len;
 	}
 
+	// Hand-drawn capitals, as lines in a box one unit high (y down), so lettering
+	// is drawn with the same pen as the other scribbles. w is the letter's width.
+	const GLYPHS = {
+		T: { w: 0.75, lines: [[[0, 0], [0.75, 0]], [[0.38, 0], [0.38, 1]]] },
+		H: { w: 0.7, lines: [[[0, 0], [0, 1]], [[0.7, 0], [0.7, 1]], [[0, 0.5], [0.7, 0.5]]] },
+		A: { w: 0.8, lines: [[[0, 1], [0.4, 0], [0.8, 1]], [[0.17, 0.62], [0.63, 0.62]]] },
+		"'": { w: 0.15, lines: [[[0.12, 0], [0.04, 0.28]]] },
+		S: { w: 0.65, lines: [[[0.62, 0.1], [0.42, 0], [0.12, 0.05], [0.03, 0.25], [0.2, 0.45], [0.45, 0.52], [0.62, 0.68], [0.58, 0.9], [0.32, 1], [0.02, 0.9]]] },
+		M: { w: 0.9, lines: [[[0, 1], [0.06, 0], [0.45, 0.62], [0.84, 0], [0.9, 1]]] },
+		E: { w: 0.6, lines: [[[0.6, 0], [0, 0], [0, 1], [0.6, 1]], [[0, 0.5], [0.48, 0.5]]] },
+		" ": { w: 0.45, lines: [] }
+	};
+
+	// Lines for a word in GLYPHS capitals, ending at `right` and sitting on `bottom`,
+	// the whole word tilted and each letter a little off the line
+	function letters(text, o) {
+		const rnd = wobble(o.seed);
+		const chars = Array.from(text).filter((ch) => GLYPHS[ch]);
+		const total = chars.reduce((sum, ch) => sum + GLYPHS[ch].w * o.height + o.spacing, -o.spacing);
+		const cos = Math.cos(o.tilt);
+		const sin = Math.sin(o.tilt);
+		// From word coordinates (0, 0 at the bottom left) to the page, turned around the bottom right
+		const place = (x, y) => {
+			const dx = x - total;
+			return { x: o.right + dx * cos - y * sin, y: o.bottom + dx * sin + y * cos };
+		};
+		const out = [];
+		let x = 0;
+		chars.forEach((ch, i) => {
+			const g = GLYPHS[ch];
+			const dy = rnd() * 4;
+			const da = rnd() * 0.25;
+			const c = Math.cos(da);
+			const sn = Math.sin(da);
+			g.lines.forEach((line, j) => {
+				const pts = line.map(([gx, gy]) => {
+					// Letter coordinates, y up from the bottom of the line, turned a little
+					const lx = gx * o.height;
+					const ly = (gy - 1) * o.height + dy;
+					return place(x + lx * c - ly * sn, lx * sn + ly * c);
+				});
+				// Straight strokes get points in between, so they wobble and draw in smoothly
+				const fine = [];
+				pts.forEach((p, k) => {
+					if (k && line.length < 6) {
+						const q = pts[k - 1];
+						for (let t = 1; t <= 4; t++) fine.push({ x: q.x + (p.x - q.x) * t / 4, y: q.y + (p.y - q.y) * t / 4 });
+					} else {
+						fine.push(p);
+					}
+				});
+				const shake = wobble(o.seed + i * 10 + j);
+				out.push(fine.map((p, k) => (k ? { x: p.x + shake() * 0.6, y: p.y + shake() * 0.6 } : p)));
+			});
+			x += g.w * o.height + o.spacing;
+		});
+		return out;
+	}
+
 	// The scribbles, in the order they are drawn in. Each returns its lines
 	// (and text) for the current layout, or nothing when its text is not on the page.
 	const SCRIBBLES = [
@@ -348,8 +405,8 @@
 				{ x: end.x, y: end.y },
 				{ x: end.x - 10, y: end.y + 6 }
 			];
-			const text = { text: "THAT'S ME", right: from.x - 10, y: from.y + 10, size: 20, tilt: -0.1, spacing: 5, seed: 70 };
-			return [text, arrow, head];
+			const text = letters("THAT'S ME", { right: from.x - 10, bottom: from.y + 10, height: 14, spacing: 6, tilt: -0.1, seed: 70 });
+			return text.concat([arrow, head]);
 		}
 	];
 
@@ -362,7 +419,7 @@
 		SCRIBBLES.forEach((make, n) => {
 			const color = scribbleColors[n];
 			make().forEach((item) => {
-				const length = item.text ? item.text.length * 14 : lineLength(item);
+				const length = lineLength(item);
 				scribbles.push({ item, color, at, length });
 				at += length / SCRIBBLE_SPEED;
 			});
@@ -381,28 +438,6 @@
 		}
 	}
 
-	// Hand-lettered text: letter by letter, spaced out, each a little off the line
-	function svgLetters(item, color, shown) {
-		const rnd = wobble(item.seed);
-		measure.font = "500 " + item.size + "px Caveat, cursive";
-		const chars = Array.from(item.text);
-		const widths = chars.map((ch) => measure.measureText(ch).width + item.spacing);
-		const total = widths.reduce((a, w) => a + w, 0) - item.spacing;
-		const deg = (rad) => Math.round(rad * 1800 / Math.PI) / 10;
-		let out = '<g transform="translate(' + (item.right - total) + " " + item.y + ") rotate(" + deg(item.tilt) + ')" style="fill: var(' + color + "); font: 500 " + item.size + 'px Caveat, cursive">';
-		let x = 0;
-		chars.forEach((ch, i) => {
-			const dy = rnd() * 4;
-			const da = rnd() * 0.25;
-			if (i < shown && ch !== " ") {
-				const safe = ch === "&" ? "&amp;" : ch === "<" ? "&lt;" : ch;
-				out += '<text transform="translate(' + Math.round(x * 10) / 10 + " " + Math.round(dy * 10) / 10 + ") rotate(" + deg(da) + ')">' + safe + "</text>";
-			}
-			x += widths[i];
-		});
-		return out + "</g>";
-	}
-
 	// The scribbles as they are drawn in so far, as SVG
 	function svgScribbles() {
 		const elapsed = performance.now() - scribblesStart;
@@ -410,11 +445,7 @@
 		for (const s of scribbles) {
 			const done = Math.min(1, (elapsed - s.at) * SCRIBBLE_SPEED / s.length);
 			if (done <= 0) continue;
-			if (s.item.text) {
-				out += svgLetters(s.item, s.color, Math.ceil(done * s.item.text.length));
-			} else {
-				out += svgLine(s.item.slice(0, Math.max(2, Math.ceil(done * s.item.length))), s.color);
-			}
+			out += svgLine(s.item.slice(0, Math.max(2, Math.ceil(done * s.item.length))), s.color);
 		}
 		return out;
 	}
