@@ -1136,7 +1136,9 @@ img.ph {
 .showcase__focus ul {
 	display: flex;
 	flex-direction: column;
-	gap: 6px;
+	/* Each item is its own note, only as wide as its text */
+	align-items: flex-start;
+	gap: 10px;
 	list-style: none;
 	margin: 0;
 	padding: 0;
@@ -1145,16 +1147,22 @@ img.ph {
 .project-focus li,
 .showcase__focus li {
 	position: relative;
+	max-width: 100%;
+	/* A small slip of white paper; js/site.js gives each one a random tilt */
+	padding: 5px 12px 5px 28px;
+	background: #fdfdfb;
+	box-shadow: 0 4px 8px -2px rgba(0, 0, 0, 0.25);
+	color: var(--paper-ink, #23211f);
 	font-weight: 400;
-	padding-left: 18px;
+	transform: rotate(var(--note-tilt, 0deg));
 }
 
 .project-focus li::before,
 .showcase__focus li::before {
 	content: "";
 	position: absolute;
-	left: 0;
-	top: 0.6em;
+	left: 12px;
+	top: calc(5px + 0.6em);
 	width: 7px;
 	height: 7px;
 	border-radius: 50%;
