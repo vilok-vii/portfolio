@@ -178,7 +178,8 @@ h4 {
 }
 
 .label {
-	font-family: var(--font-type);
+	font-family: var(--font-short-stack);
+	font-weight: 400;
 	font-size: 13px;
 	text-transform: uppercase;
 	letter-spacing: 0.08em;
@@ -253,6 +254,8 @@ img.ph {
 .brand__name {
 	font-family: var(--font-brand);
 	font-size: 18px;
+	font-weight: 700;
+	text-transform: none;
 }
 
 .brand__tagline {
@@ -273,7 +276,7 @@ img.ph {
 }
 
 .site-nav a {
-	font-family: var(--font-type);
+	font-family: var(--font-short-stack);
 	text-decoration: none;
 	color: var(--muted);
 }
@@ -418,7 +421,7 @@ img.ph {
 .site-footer {
 	border-top: 1px solid var(--line);
 	padding-block: 24px;
-	font-family: var(--font-type);
+	font-family: var(--font-short-stack);
 	font-size: 14px;
 	color: var(--muted);
 }
@@ -437,7 +440,8 @@ img.ph {
 	background: none;
 	color: var(--text);
 	font: inherit;
-	font-family: var(--font-type);
+	font-family: var(--font-short-stack);
+	font-weight: 400;
 	font-size: 15px;
 	text-decoration: none;
 	cursor: pointer;
@@ -507,6 +511,7 @@ img.ph {
 	font-family: var(--font-hand);
 	font-size: clamp(30px, 4vw, 40px);
 	font-weight: 700;
+	text-transform: none;
 	line-height: 1;
 	color: var(--accent-strong);
 }
@@ -516,7 +521,8 @@ img.ph {
 	max-width: 15em;
 	font-family: var(--font-cabin-sketch);
 	font-weight: 700;
-	font-size: clamp(30px, 5vw, 52px);
+	/* 75px on wide screens, scaled down on narrow ones */
+	font-size: clamp(30px, 7vw, 75px);
 	line-height: 1.1;
 	text-transform: uppercase;
 	/* Plain arrow over the headline, not the text cursor */
@@ -643,6 +649,8 @@ img.ph {
 
 .work__head h2 {
 	font-size: clamp(24px, 3.5vw, 34px);
+	font-weight: 700;
+	text-transform: uppercase;
 }
 
 /* Link to the full Projects page below the showcase */
@@ -828,7 +836,10 @@ img.ph {
 }
 
 .showcase__body h3 {
+	font-family: var(--font-short-stack);
 	font-size: clamp(21px, 2.6vw, 28px);
+	font-weight: 700;
+	text-transform: none;
 }
 
 .showcase__body h3 a {
@@ -902,7 +913,10 @@ img.ph {
 }
 
 .card__title {
+	font-family: var(--font-short-stack);
 	font-size: 19px;
+	font-weight: 700;
+	text-transform: none;
 }
 
 .card__meta {
@@ -997,17 +1011,12 @@ img.ph {
 .paper::after {
 	content: "";
 	position: absolute;
-	top: -14px;
+	top: -28px;
 	left: 50%;
 	z-index: 1;
-	width: min(140px, 40%);
-	height: 30px;
-	background:
-		/* Faint lengthwise fibres */
-		repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.14) 0 2px, transparent 2px 5px),
-		/* A little darker along the edges, where tape catches the light */
-		linear-gradient(to bottom, rgba(120, 90, 40, 0.12), transparent 25%, transparent 75%, rgba(120, 90, 40, 0.12)),
-		rgba(214, 188, 132, 0.7);
+	width: min(280px, 60%);
+	height: 60px;
+	background: #d6bc84;
 	clip-path: polygon(0% 0.0%, 3% 8.33%, 0% 16.67%, 3% 25.0%, 0% 33.33%, 3% 41.67%, 0% 50.0%, 3% 58.33%, 0% 66.67%, 3% 75.0%, 0% 83.33%, 3% 91.67%, 0% 100.0%, 100% 100.0%, 97% 91.67%, 100% 83.33%, 97% 75.0%, 100% 66.67%, 97% 58.33%, 100% 50.0%, 97% 41.67%, 100% 33.33%, 97% 25.0%, 100% 16.67%, 97% 8.33%, 100% 0.0%);
 	transform: translateX(-50%) rotate(var(--tape-tilt, -2deg));
 	pointer-events: none;
@@ -1091,7 +1100,8 @@ img.ph {
 }
 
 .project-meta dt {
-	font-family: var(--font-type);
+	font-family: var(--font-short-stack);
+	font-weight: 400;
 	font-size: 13px;
 	text-transform: uppercase;
 	letter-spacing: 0.08em;
@@ -1132,6 +1142,7 @@ img.ph {
 .project-focus li,
 .showcase__focus li {
 	position: relative;
+	font-weight: 400;
 	padding-left: 18px;
 }
 
